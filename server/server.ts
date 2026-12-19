@@ -4,6 +4,8 @@ import cors from "cors";
 
 import connectToDatabase from "./config/database.js";
 
+import authRouter from "./routes/authRoutes.js";
+
 const app = express();
 
 //Connect to MongoDB Database
@@ -18,6 +20,8 @@ const port = process.env.PORT || 3000;
 app.get("/", (_req: Request, res: Response) => {
   res.send("Server is Live!");
 });
+
+app.use("/api/auth", authRouter);
 
 //Global Error Handler
 app.use((error: any, _req: Request, res: Response, _next: NextFunction) => {
