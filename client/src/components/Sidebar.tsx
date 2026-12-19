@@ -1,5 +1,5 @@
 import { Calendar, LayoutDashboard, LogOut, Users, Wand2 } from "lucide-react";
-import { NavLink, useLocation } from "react-router-dom";
+import { Link, NavLink, useLocation } from "react-router-dom";
 
 const Sidebar = ({
   isOpen,
@@ -30,8 +30,10 @@ const Sidebar = ({
       {/* Logo */}
       <div className="p-6 pb-4">
         <div className="text-xl tracking-tight text-slate-800 flex items-center gap-1.5 ">
-          <img src="/logo.svg" alt="logo" className="size-6" />
-          Postora
+          <Link to="/" className="flex items-center gap-2">
+            <img src="/logo.svg" alt="logo" className="size-6" />
+            Postora
+          </Link>
         </div>
       </div>
 
