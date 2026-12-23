@@ -1,4 +1,5 @@
 import { Fragment } from "react";
+import { Toaster } from "react-hot-toast";
 import { Route, Routes } from "react-router-dom";
 
 import Layout from "./components/Layout";
@@ -10,10 +11,10 @@ import Home from "./pages/Home";
 import Login from "./pages/Login";
 import Scheduler from "./pages/Scheduler";
 
-
 export default function App() {
   return (
     <Fragment>
+      <Toaster position="top-right" />
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/login" element={<Login />} />
