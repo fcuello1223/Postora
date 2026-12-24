@@ -1,6 +1,6 @@
-import { Fragment, useEffect, useState, type FormEvent } from "react";
+import { Fragment, useEffect, useState, type SubmitEvent } from "react";
 
-import { dummyPostsData, PLATFORMS } from "../assets/assets";
+import { PLATFORMS } from "../assets/assets";
 import {
   ArrowRight,
   Calendar,
@@ -9,6 +9,8 @@ import {
   Send,
   X,
 } from "lucide-react";
+import api from "../api/axios";
+import toast from "react-hot-toast";
 
 const Scheduler = () => {
   const [posts, setPosts] = useState<any[]>([]);
@@ -20,14 +22,19 @@ const Scheduler = () => {
   const [isLoading, setIsLoading] = useState(false);
 
   const fetchPosts = async () => {
-    setPosts(dummyPostsData);
+    try {
+      const { data } = await api.get("/api/posts");
+      setPosts(data);
+    } catch (error: any) {
+      toast.error(error?.response?.data?.message || error?.message);
+    }
   };
 
   useEffect(() => {
     fetchPosts();
     const interval = setInterval(() => {
       fetchPosts();
-    }, 1000);
+    }, 10000);
     return () => clearInterval(interval);
   }, []);
 
@@ -42,13 +49,56 @@ const Scheduler = () => {
     );
   };
 
-  const handleSchedule = async (event: FormEvent) => {
+  const handleSchedule = async (event: SubmitEvent) => {
     event.preventDefault();
+
+    if (selectedPlatforms.length === 0) {
+      toast.error("Select at least ONE platform!");
+      return;
+    }
+
+    if (!scheduledDate || !scheduledTime) {
+      toast.error('Please select date and time!');
+      return;
+    }
+
+    if (selectedPlatforms.includes("instagram") && !mediaFile) {
+      toast.error("Instagram required an image or video!");
+      return;
+    }
+
+    const scheduledFor = new Date(`${scheduledDate}T${scheduledTime}`).toISOString();
+
+    const formData = new FormData();
+
+    formData.append("content", content);
+    formData.append("scheduledFor", scheduledFor);
+    formData.append("status", "scheduled");
+    formData.append("platforms", JSON.stringify(selectedPlatforms));
+
+    if (mediaFile) {
+      formData.append("media", mediaFile);
+    }
+
     setIsLoading(true);
-    setTimeout(() => {
+
+    try {
+      await api.post("/api/posts", formData, { headers: { "Content-Type": "multipart/form-data" } });
+
+      toast.success("Post scheduled!");
+
+      setContent("");
+      setScheduledDate("");
+      setScheduledTime("");
+      setSelectedPlatforms([]);
+      setMediaFile(null);
+
+      fetchPosts();
+    } catch (error: any) {
+      toast.error(error?.response?.data?.message || error?.message);
+    } finally {
       setIsLoading(false);
-      setPosts((prev) => [...prev, dummyPostsData[0]]);
-    }, 1000);
+    }
   };
 
   return (

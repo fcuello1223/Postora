@@ -35,7 +35,7 @@ export const initScheduler = () => {
           }
 
           const zernioPlatforms = accounts.map((account) => ({
-            tform: account.platform as any,
+            platform: account.platform as any,
             accountId: account.zernioAccountId!,
           }));
 
