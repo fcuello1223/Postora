@@ -1,5 +1,6 @@
 import { Calendar, LayoutDashboard, LogOut, Users, Wand2 } from "lucide-react";
 import { Link, NavLink, useLocation } from "react-router-dom";
+import { useAuth } from "../context/AuthContext";
 
 const Sidebar = ({
   isOpen,
@@ -8,12 +9,8 @@ const Sidebar = ({
   isOpen: boolean;
   setIsOpen: (val: boolean) => void;
 }) => {
-  const { logout, user } = {
-    logout: () => {
-      window.location.href = "/";
-    },
-    user: { name: "Frank Cunningham", email: "fcunning444@yahoo.com" },
-  };
+  const { logout, user } = useAuth();
+  
   const location = useLocation();
 
   const navItems = [

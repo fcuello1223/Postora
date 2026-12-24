@@ -8,11 +8,7 @@ import {
 } from "lucide-react";
 import { useEffect, useState } from "react";
 
-import {
-  dummyAccountsData,
-  dummyActivityData,
-  dummyPostsData,
-} from "../assets/assets";
+import api from "../api/axios";
 
 const Dashboard = () => {
   const [stats, setStats] = useState({
@@ -25,12 +21,15 @@ const Dashboard = () => {
   useEffect(() => {
     const fetchDashboardData = async () => {
       try {
-        const [postsResponse, accountsResponse, activityResponse] = [
-          { data: dummyPostsData },
-          { data: dummyAccountsData },
-          { data: dummyActivityData },
-        ];
+        const [postsResponse, accountsResponse, activityResponse] =
+          await Promise.all([
+            api.get("/api/posts"),
+            api.get("/api/accounts"),
+            api.get("/api/ativity"),
+          ]);
+        
         const posts = postsResponse.data;
+
         setStats({
           scheduled: posts.filter((post: any) => post.status === "scheduled")
             .length,
